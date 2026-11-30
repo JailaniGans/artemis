@@ -22,6 +22,8 @@ pub const BANNER: &str = r#"
   / _ \ | |_) | | | |  _| | |\/| || |\___ \
  / ___ \|  _ <  | | | |___| |  | || | ___) |
 /_/   \_\_| \_\ |_| |_____|_|  |_|___|____/
+
+       by JailaniGans  |  github.com/JailaniGans/artemis
 "#;
 
 const HELP_TEMPLATE: &str = "\

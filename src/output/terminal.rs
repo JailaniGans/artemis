@@ -173,7 +173,7 @@ fn render_active(out: &mut String, report: &ScanReport, paint: &Paint) {
 
     if !wordlist_hits.is_empty() {
         let mut table = Table::new(
-            vec!["HIDDEN PATH", "STATUS", "CONFIDENCE", "SOURCES"],
+            vec!["PATH HIT", "STATUS", "CONFIDENCE", "SOURCES"],
             vec![78, 12, 12, 30],
         );
         for endpoint in wordlist_hits.iter().take(15) {
@@ -194,6 +194,24 @@ fn render_active(out: &mut String, report: &ScanReport, paint: &Paint) {
                 paint.dim(&format!(
                     "... {} more active path hits",
                     wordlist_hits.len() - 15
+                ))
+            );
+        }
+        let redirect_hits = wordlist_hits
+            .iter()
+            .filter(|endpoint| {
+                endpoint
+                    .status_codes
+                    .iter()
+                    .any(|status| (300..400).contains(status))
+            })
+            .count();
+        if redirect_hits > 0 && redirect_hits * 2 >= wordlist_hits.len() {
+            let _ = writeln!(
+                out,
+                "  {}",
+                paint.dim(&format!(
+                    "note: {redirect_hits} of these hits are redirects (3xx); confirm whether they share one target before treating them as distinct paths"
                 ))
             );
         }
@@ -330,7 +348,7 @@ fn render_endpoints(out: &mut String, report: &ScanReport, paint: &Paint) {
             out,
             "  {}",
             paint.dim(&format!(
-                "... {} more endpoints; see JSON or HTML output",
+                "... {} more endpoints (not shown in this terminal summary)",
                 ordered.len() - MAX_ENDPOINT_ROWS
             ))
         );
@@ -382,7 +400,7 @@ fn render_parameters(out: &mut String, report: &ScanReport, paint: &Paint) {
             out,
             "  {}",
             paint.dim(&format!(
-                "... {} more parameters; see JSON or HTML output",
+                "... {} more parameters (not shown in this terminal summary)",
                 report.parameters.len() - MAX_PARAMETER_ROWS
             ))
         );
