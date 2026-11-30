@@ -1,5 +1,9 @@
 //! ARTEMIS: active web reconnaissance with hidden path and parameter discovery.
 //!
+//! Created and maintained by Jailani (https://github.com/JailaniGans).
+//! New contributors should start with CONTRIBUTING.md and the module docs in
+//! [`transport`] and [`core::engine`].
+//!
 //! ARTEMIS combines passive crawling with bounded active discovery. It follows
 //! links, parses HTML, JavaScript, sitemaps and OpenAPI documents, probes a
 //! configurable path wordlist, and confirms hidden query parameters with

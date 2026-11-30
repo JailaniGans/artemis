@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ARTEMIS MSI installer.
+  Created by Jailani (https://github.com/JailaniGans).
+  Build with installer/build-msi.ps1, which supplies Version and SourceDir.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*"
+           Name="ARTEMIS"
+           Language="1033"
+           Version="$(var.Version)"
+           Manufacturer="JailaniGans"
+           UpgradeCode="B7C1D2E3-4F5A-4B6C-8D9E-0A1B2C3D4E5F">
+    <Package Id="*"
+             Keywords="Installer,Reconnaissance,CLI"
+             Description="ARTEMIS - active web reconnaissance with hidden path and parameter discovery"
+             Manufacturer="JailaniGans"
+             InstallerVersion="500"
+             Compressed="yes"
+             Comments="Installs the artemis command and adds it to the current user's PATH." />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of ARTEMIS is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Property Id="ARPHELPLINK" Value="https://github.com/JailaniGans/artemis" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/JailaniGans/artemis" />
+    <Property Id="ARPPRODUCTICON" Value="ArtemisIcon" />
+    <!-- Dual-purpose defaults: install per user without an elevation prompt.
+         Do not set Package/@InstallPrivileges="limited": that marks the package
+         UAC-compliant, which makes Windows Installer ignore MSIINSTALLPERUSER
+         and register the product in HKLM. -->
+    <Property Id="ALLUSERS" Value="2" Secure="yes" />
+    <Property Id="MSIINSTALLPERUSER" Value="1" Secure="yes" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT"
+              Value="ARTEMIS is installed. Open a new terminal and run: artemis scan https://example.com" />
+
+    <Icon Id="ArtemisIcon" SourceFile="$(var.SourceDir)\installer\artemis.ico" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="ProgramsFolder" Name="Programs">
+          <Directory Id="APPLICATIONFOLDER" Name="ARTEMIS">
+            <Component Id="ArtemisExe" Guid="1702989C-2B0D-46B8-81D1-ACC572EE9002">
+              <File Id="ArtemisExeFile"
+                    Source="$(var.SourceDir)\target\release\artemis.exe" />
+              <!-- Per-user components key off HKCU so uninstall cleans up correctly. -->
+              <RegistryValue Root="HKCU"
+                             Key="Software\JailaniGans\ARTEMIS"
+                             Name="InstallDir"
+                             Type="string"
+                             Value="[APPLICATIONFOLDER]"
+                             KeyPath="yes" />
+              <!-- Per-user PATH entry: %LOCALAPPDATA%\Programs\ARTEMIS -->
+              <Environment Id="ArtemisPathEntry"
+                           Name="PATH"
+                           Value="[APPLICATIONFOLDER]"
+                           Part="last"
+                           Action="set"
+                           System="no"
+                           Permanent="no" />
+              <RemoveFolder Id="RemoveApplicationFolder" On="uninstall" />
+              <RemoveFolder Id="RemoveProgramsFolder" Directory="ProgramsFolder" On="uninstall" />
+            </Component>
+
+            <Component Id="Documentation" Guid="BF3F38FD-77E7-433D-88C2-822956C2D50D">
+              <File Id="ReadmeFile"
+                    Source="$(var.SourceDir)\readme.md" />
+              <RegistryValue Root="HKCU"
+                             Key="Software\JailaniGans\ARTEMIS"
+                             Name="Readme"
+                             Type="integer"
+                             Value="1"
+                             KeyPath="yes" />
+            </Component>
+
+            <Component Id="LicenseDocument" Guid="26EF8B83-C5DD-4C56-A4B3-483BC24A5A93">
+              <File Id="LicenseFile"
+                    Source="$(var.SourceDir)\LICENSE" />
+              <RegistryValue Root="HKCU"
+                             Key="Software\JailaniGans\ARTEMIS"
+                             Name="License"
+                             Type="integer"
+                             Value="1"
+                             KeyPath="yes" />
+            </Component>
+          </Directory>
+        </Directory>
+      </Directory>
+
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="ArtemisProgramMenu" Name="ARTEMIS">
+          <Component Id="StartMenuShortcut" Guid="*">
+            <Shortcut Id="ArtemisStartMenu"
+                      Name="ARTEMIS"
+                      Description="ARTEMIS active web reconnaissance"
+                      Target="[APPLICATIONFOLDER]artemis.exe"
+                      WorkingDirectory="APPLICATIONFOLDER"
+                      Icon="ArtemisIcon" />
+            <RemoveFolder Id="RemoveArtemisProgramMenu" On="uninstall" />
+            <RegistryValue Root="HKCU"
+                           Key="Software\JailaniGans\ARTEMIS"
+                           Name="StartMenu"
+                           Type="integer"
+                           Value="1"
+                           KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+
+    <Feature Id="ProductFeature" Title="ARTEMIS" Level="1"
+             Description="The artemis command-line tool, documentation and Start Menu shortcut.">
+      <ComponentRef Id="ArtemisExe" />
+      <ComponentRef Id="Documentation" />
+      <ComponentRef Id="LicenseDocument" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+    <WixVariable Id="WixUILicenseRtf"
+                 Value="$(var.SourceDir)\installer\LICENSE.rtf" />
+
+    <UI>
+      <UIRef Id="WixUI_Minimal" />
+    </UI>
+  </Product>
+</Wix>

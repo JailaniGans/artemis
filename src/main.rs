@@ -1,5 +1,8 @@
 //! ARTEMIS command-line entry point.
 //!
+//! Created and maintained by Jailani (https://github.com/JailaniGans).
+//! Contributions are welcome; see CONTRIBUTING.md for the development workflow.
+//!
 //! The scan report is printed directly to the terminal; ARTEMIS does not write
 //! report files.
 

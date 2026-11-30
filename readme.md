@@ -18,21 +18,42 @@ the optional transport workbench for lab testing.
 
 ## Installing it once
 
-You need a Rust toolchain. From a clone of this repository:
+On Windows, the easiest path is the MSI from the GitHub releases page. Download
+`artemis-<version>-x64.msi`, double-click it, and step through the installer. It
+installs per user, so there is no administrator prompt, places the binary under
+`%LOCALAPPDATA%\Programs\ARTEMIS`, adds that folder to your user `PATH`, and adds
+a Start Menu shortcut. When it finishes, open a **new** terminal and type:
+
+```powershell
+artemis --version
+```
+
+The MSI is the only artifact most people need. The release page also carries a
+portable ZIP for people who prefer to unpack a binary themselves.
+
+If you already have a Rust toolchain and would rather build from source, either
+install from a clone:
 
 ```powershell
 cargo install --path . --force
 artemis --version
 ```
 
-That places `artemis` in your Cargo bin directory, which on Windows is
-`%USERPROFILE%\.cargo\bin` and on Linux or macOS is `~/.cargo/bin`. Once that
-directory is on `PATH`, the command is simply `artemis`. If you would rather not
-install it globally, `cargo build --release` leaves a binary at
-`target/release/artemis` (or `artemis.exe` on Windows) that works the same way.
+or build a release binary:
 
-The GitHub releases page also carries a Windows x86_64 archive if you just want
-the executable.
+```powershell
+cargo build --release
+.\target\release\artemis.exe --version
+```
+
+`cargo install` puts `artemis` in `%USERPROFILE%\.cargo\bin` on Windows and
+`~/.cargo/bin` on Linux or macOS. If that directory is on `PATH`, the command is
+simply `artemis`. The MSI is Windows-only; the Cargo build is the portable path
+for other platforms.
+
+To remove the MSI install later, use **Settings → Apps → Installed apps →
+ARTEMIS → Uninstall**. The uninstaller removes the PATH entry and the Start Menu
+shortcut as well as the program files.
 
 ## The first scan
 
@@ -488,6 +509,39 @@ cargo build --release
 
 The test suite covers URL normalization, redaction, discovery parsers, crawler
 policy, storage and every transport technique. The current suite has 75 tests.
+
+To build the Windows MSI installer from a release binary:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\installer\build-msi.ps1
+```
+
+The script reads the version from `Cargo.toml`, builds `target\release\artemis.exe`
+unless you pass `-SkipBuild`, finds or downloads WiX Toolset v3 under
+`%LOCALAPPDATA%\artemis-build`, and writes
+`dist\artemis-<version>-x64.msi` with a SHA-256 file. It needs no administrator
+rights, and neither does the resulting installer.
+
+## Contributing
+
+Contributions are welcome. Start with [`CONTRIBUTING.md`](CONTRIBUTING.md), which
+covers the development loop, the module layout, how to add a discovery source or
+a transport technique, and what a good pull request looks like. The GitHub
+Actions workflow in `.github/workflows/ci.yml` runs formatting, Clippy and the
+test suite on every push and pull request.
+
+If you are adding a transport technique, keep the pattern: a small trait, a
+validated configuration type, a focused module under `src/transport/`, and tests
+that do not require network access. If you are adding a discovery source, keep it
+inside `src/discovery/` and route findings through the existing confidence and
+deduplication types rather than inventing a parallel report shape.
+
+## Credits
+
+ARTEMIS is created and maintained by **Jailani** ([JailaniGans](https://github.com/JailaniGans)).
+The credit also appears in the ASCII banner and in the crate roots, and the MSI
+is authored under the same name. Contributors are welcome to add themselves to
+this section in their pull request.
 
 ## License
 
